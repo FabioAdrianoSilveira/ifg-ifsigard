@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================================================ -->
+    <!-- IDENTIDADE INSTITUCIONAL DO APLICATIVO                       -->
+    <!-- ============================================================ -->
+    <string name="app_name">IFG - IFSIGARD</string>
+    <string name="app_sigla_instituicao">IFSP • Câmpus Salto</string>
+    <string name="app_subtitulo">Sistema Integrado de Gestão de Ausências e Reposições Docentes</string>
+    <string name="saudacao_usuario">Olá, %1$s (%2$s)</string>
+    <string name="resumo_usuario_prontuario">Prontuário %1$s • %2$s</string>
+    <string name="acao_sair">Sair</string>
+    <string name="acao_voltar">Voltar</string>
+    <string name="acao_cancelar">Cancelar</string>
+    <string name="acao_fechar">Fechar</string>
+    <string name="acao_salvar">Salvar</string>
+    <string name="acao_confirmar">Confirmar</string>
+
+    <!-- ============================================================ -->
+    <!-- ENUMERAÇÕES (Perfil, Turno, StatusReposicao)                 -->
+    <!-- ============================================================ -->
+    <string name="perfil_aluno">Aluno</string>
+    <string name="perfil_docente">Docente</string>
+    <string name="perfil_cae">CAE</string>
+    <string name="perfil_coordenacao">Coordenação de Curso</string>
+
+    <string name="turno_matutino">Matutino</string>
+    <string name="turno_vespertino">Vespertino</string>
+    <string name="turno_noturno">Noturno</string>
+    <string name="turno_integral">Integral</string>
+    <string name="turno_online">Online / Assíncrono</string>
+
+    <string name="horario_padrao_matutino">07h30 - 11h00</string>
+    <string name="horario_padrao_vespertino">13h15 - 16h45</string>
+    <string name="horario_padrao_noturno">19h00 - 22h30</string>
+    <string name="horario_padrao_integral">07h30 - 16h45</string>
+    <string name="horario_padrao_online">AVA / Moodle</string>
+
+    <string name="status_pendente">Pendente</string>
+    <string name="status_agendada">Agendada</string>
+    <string name="status_concluida">Concluída</string>
+    <string name="status_cancelada">Cancelada</string>
+
+    <string name="tipo_ausencia_planejada">Planejada</string>
+    <string name="tipo_ausencia_emergencial">Emergencial</string>
+
+    <!-- ============================================================ -->
+    <!-- PLURAIS (<plurals> — Aula A10, Slide 12)                     -->
+    <!-- ============================================================ -->
+    <plurals name="aberturas_app">
+        <item quantity="one">Aplicativo aberto %d vez neste dispositivo</item>
+        <item quantity="other">Aplicativo aberto %d vezes neste dispositivo</item>
+    </plurals>
+
+    <plurals name="contagem_ausencias">
+        <item quantity="one">%d ausência encontrada</item>
+        <item quantity="other">%d ausências encontradas</item>
+    </plurals>
+
+    <plurals name="contagem_pendencias_coordenacao">
+        <item quantity="one">%d reposição aguardando validação da Coordenação</item>
+        <item quantity="other">%d reposições aguardando validação da Coordenação</item>
+    </plurals>
+
+    <!-- ============================================================ -->
+    <!-- ARRAYS DE STRINGS (<string-array> — Aula A10, Slide 11)      -->
+    <!-- ============================================================ -->
+    <string-array name="filtros_status_reposicao">
+        <item>Todos</item>
+        <item>Pendentes</item>
+        <item>Agendadas</item>
+        <item>Concluídas</item>
+        <item>Canceladas</item>
+    </string-array>
+
+    <string-array name="opcoes_motivos_rapidos">
+        <item>Congresso / Evento Científico</item>
+        <item>Banca Acadêmica Oficial</item>
+        <item>Licença Médica / Saúde</item>
+        <item>Reunião Institucional / Comissão</item>
+        <item>Imprevisto Emergencial</item>
+    </string-array>
+
+    <string-array name="opcoes_salas_rapidas">
+        <item>LAB 01</item>
+        <item>LAB 03</item>
+        <item>SALA B-104</item>
+        <item>AUDITÓRIO</item>
+        <item>ONLINE / MOODLE</item>
+    </string-array>
+
+    <!-- ============================================================ -->
+    <!-- UC01 — TELA DE LOGIN E CADASTRO LOCAL                        -->
+    <!-- ============================================================ -->
+    <string name="login_titulo_card">Acesso Institucional (UC01)</string>
+    <string name="login_instrucao">Informe seu Prontuário (ex.: 301001) ou E-mail Institucional (@ifsp.edu.br) para acessar.</string>
+    <string name="login_campo_identificador_label">Prontuário ou E-mail Institucional</string>
+    <string name="login_campo_identificador_placeholder">Ex.: 301001 ou fabio.santos@ifsp.edu.br</string>
+    <string name="login_botao_entrar">Entrar no Sistema</string>
+    <string name="login_botao_autenticando">Autenticando…</string>
+    <string name="login_secao_perfis_rapidos">Seleção Rápida de Perfil (Demonstração)</string>
+    <string name="login_dica_perfis_rapidos">Toque em um usuário pré-cadastrado para entrar instantaneamente com o perfil desejado:</string>
+    <string name="login_chip_formato">%1$s • %2$s (%3$s)</string>
+    <string name="login_botao_novo_usuario">Cadastrar Novo Usuário Local</string>
+    <string name="login_secao_auditoria_recente">Últimos Acessos Registrados (filesDir/logs/acessos.txt)</string>
+    <string name="login_auditoria_vazia">Nenhum acesso registrado ainda nesta instalação.</string>
+
+    <!-- Modal de Cadastro Local de Usuário (UC01 / TAP item 6) -->
+    <string name="cadastro_usuario_titulo">Novo Usuário Local</string>
+    <string name="cadastro_usuario_subtitulo">Cadastre um perfil para testes locais sem integração externa com o SUAP.</string>
+    <string name="cadastro_campo_prontuario_label">Prontuário (somente números)</string>
+    <string name="cadastro_campo_prontuario_placeholder">Ex.: 305120</string>
+    <string name="cadastro_campo_nome_label">Nome Completo</string>
+    <string name="cadastro_campo_nome_placeholder">Ex.: Mariana Costa Silva</string>
+    <string name="cadastro_campo_email_label">E-mail Institucional (.edu.br)</string>
+    <string name="cadastro_campo_email_placeholder">Ex.: mariana.silva@ifsp.edu.br</string>
+    <string name="cadastro_secao_perfil_label">Perfil de Acesso</string>
+    <string name="cadastro_secao_turma_label">Turma Vinculada (obrigatória para Aluno)</string>
+    <string name="cadastro_botao_salvar">Cadastrar e Entrar</string>
+
+    <!-- ============================================================ -->
+    <!-- UC02 — QUADRO CENTRAL DE AUSÊNCIAS E REPOSIÇÕES              -->
+    <!-- ============================================================ -->
+    <string name="quadro_titulo">Mural de Ausências e Reposições</string>
+    <string name="quadro_botao_painel_coordenacao">Painel da Coordenação (UC05)</string>
+    <string name="quadro_fab_nova_ausencia">Registrar Ausência</string>
+    <string name="quadro_busca_label">Buscar por docente, disciplina, turma, sala ou motivo</string>
+    <string name="quadro_busca_placeholder">Digite um termo para filtrar…</string>
+    <string name="quadro_filtro_turma_todas">Todas as Turmas</string>
+    <string name="quadro_filtro_turma_prefixo">Turma: %1$s</string>
+    <string name="quadro_filtro_disciplina_todas">Todas as Disciplinas</string>
+    <string name="quadro_filtro_disciplina_prefixo">Disc.: %1$s</string>
+    <string name="quadro_filtro_minhas_ausencias">Minhas Ausências</string>
+    <string name="quadro_filtro_limpar">Limpar Filtros</string>
+    <string name="quadro_carregando">Carregando mural de ausências…</string>
+    <string name="quadro_lista_vazia_titulo">Nenhuma ausência encontrada</string>
+    <string name="quadro_lista_vazia_subtitulo">Ajuste os filtros selecionados ou limpe a busca para visualizar outros registros.</string>
+
+    <!-- Cartão de Ausência -->
+    <string name="card_protocolo_formato">Ausência #%1$s • Reg. %2$s</string>
+    <string name="card_disciplina_turma_formato">%1$s — %2$s • Turma %3$s (%4$s)</string>
+    <string name="card_docente_formato">Docente: %1$s (Pront. %2$s)</string>
+    <string name="card_data_ausencia_formato">Data da Ausência: %1$s</string>
+    <string name="card_horario_afetado_formato">Horário / Aulas: %1$s</string>
+    <string name="card_motivo_prefixo">Motivo: %1$s</string>
+    <string name="card_ver_mais">Ver motivo completo</string>
+    <string name="card_ver_menos">Recolher</string>
+    <string name="card_secao_reposicao_titulo">Plano de Reposição Vinculado</string>
+    <string name="card_reposicao_data_sala">Previsão: %1$s • Local/Modalidade: %2$s</string>
+    <string name="card_reposicao_sem_agendamento">Aguardando definição de data prevista e sala/modalidade pelo docente.</string>
+    <string name="card_reposicao_observacoes">Horário/Orientações: %1$s</string>
+    <string name="card_selo_validado_coordenacao">Validado pela Coordenação</string>
+    <string name="card_selo_aguardando_validacao">Aguardando validação da Coordenação</string>
+
+    <!-- Ações contextuais nos cartões -->
+    <string name="card_acao_editar_ausencia">Editar Ausência</string>
+    <string name="card_acao_gerenciar_plano">Plano de Reposição</string>
+    <string name="card_acao_cancelar_ausencia">Cancelar / Excluir</string>
+    <string name="card_acao_validar_coordenacao">Analisar / Validar (UC05)</string>
+
+    <!-- Diálogo de Cancelamento / Exclusão de Ausência ([PREMISSA P06]) -->
+    <string name="dialogo_cancelar_titulo">Cancelar ou Excluir Ausência #%1$s</string>
+    <string name="dialogo_cancelar_mensagem">Escolha como deseja proceder:\n\n• Cancelar Ausência (Recomendado): mantém o histórico visível para a CAE e Coordenação com status CANCELADA.\n• Excluir Definitivamente: remove o registro do banco Room (@Delete).</string>
+    <string name="dialogo_botao_marcar_cancelada">Marcar como Cancelada</string>
+    <string name="dialogo_botao_excluir_definitivo">Excluir do Banco</string>
+
+    <!-- ============================================================ -->
+    <!-- UC03 — REGISTRO E EDIÇÃO DE AUSÊNCIA DOCENTE                 -->
+    <!-- ============================================================ -->
+    <string name="registro_ausencia_titulo_novo">Registrar Ausência Docente (UC03)</string>
+    <string name="registro_ausencia_titulo_editar">Editar Ausência #%1$s (UC03)</string>
+    <string name="registro_ausencia_subtitulo">Informe a disciplina, data, horário e motivo. O plano de reposição (&lt;&lt;include&gt;&gt; UC04) é criado automaticamente na mesma transação.</string>
+    <string name="registro_secao_disciplina_label">1. Disciplina e Turma (somente disciplinas sob sua titularidade)</string>
+    <string name="registro_disciplina_item_formato">%1$s — %2$s (%3$s • %4$dh)</string>
+    <string name="registro_sem_disciplinas_docente">Nenhuma disciplina vinculada ao seu prontuário docente.</string>
+    <string name="registro_campo_data_label">2. Data da Ausência (dd/MM/aaaa)</string>
+    <string name="registro_campo_data_placeholder">Ex.: 05/12/2026</string>
+    <string name="registro_atalho_data_hoje">Hoje (Emergencial)</string>
+    <string name="registro_atalho_data_amanha">Amanhã</string>
+    <string name="registro_atalho_data_proxima_semana">+7 dias (Planejada)</string>
+    <string name="registro_classificacao_automatica">Classificação automática pela data: %1$s</string>
+    <string name="registro_campo_horario_label">3. Horário / Bloco de Aulas Afetadas</string>
+    <string name="registro_campo_horario_placeholder">Ex.: 19h00 - 22h30 (4 aulas)</string>
+    <string name="registro_secao_motivos_rapidos">Sugestões Rápidas de Motivo</string>
+    <string name="registro_campo_motivo_label">4. Justificativa / Motivo Detalhado (mín. 5 caracteres)</string>
+    <string name="registro_campo_motivo_placeholder">Descreva o motivo institucional ou emergencial da ausência…</string>
+
+    <!-- Seção <<include>> UC04 dentro do UC03 -->
+    <string name="registro_secao_include_plano_titulo">5. Plano de Reposição Vinculado (&lt;&lt;include&gt;&gt; UC04)</string>
+    <string name="registro_secao_include_plano_dica">Se já souber quando reporá a aula, preencha data e sala para agendá-la agora. Caso deixe em branco, o plano será criado automaticamente como PENDENTE.</string>
+    <string name="registro_botao_salvar_nova">Registrar Ausência e Plano</string>
+    <string name="registro_botao_salvar_edicao">Salvar Alterações da Ausência</string>
+
+    <!-- ============================================================ -->
+    <!-- UC04 — MANTER PLANO DE REPOSIÇÃO                             -->
+    <!-- ============================================================ -->
+    <string name="plano_titulo">Plano de Reposição — Ausência #%1$s (UC04)</string>
+    <string name="plano_resumo_ausencia">%1$s (%2$s) • Ausência em %3$s (%4$s)</string>
+    <string name="plano_aviso_revalidacao">Atenção: se o plano já estiver validado pela Coordenação, alterar a data prevista ou a sala exigirá nova validação ([PREMISSA P03]).</string>
+    <string name="plano_campo_data_prevista_label">Data Prevista da Reposição (dd/MM/aaaa)</string>
+    <string name="plano_campo_data_prevista_placeholder">Não pode ser anterior a %1$s</string>
+    <string name="plano_atalho_data_mais_3_dias">+3 dias após ausência</string>
+    <string name="plano_atalho_data_mais_7_dias">+7 dias após ausência</string>
+    <string name="plano_atalho_data_mais_14_dias">+14 dias após ausência</string>
+    <string name="plano_secao_salas_rapidas">Sugestões de Sala / Modalidade</string>
+    <string name="plano_campo_sala_label">Sala / Laboratório / Modalidade</string>
+    <string name="plano_campo_sala_placeholder">Ex.: LAB 03, SALA B-104 ou ONLINE / MOODLE</string>
+    <string name="plano_campo_observacoes_label">Horário da Reposição e Observações Pedagógicas</string>
+    <string name="plano_campo_observacoes_placeholder">Ex.: Sábado das 08h00 às 11h30 — reposição prática com lista de exercícios.</string>
+    <string name="plano_botao_salvar_agendamento">Salvar / Agendar Proposta</string>
+    <string name="plano_botao_concluir_reposicao">Marcar Aula como Concluída</string>
+    <string name="plano_botao_limpar_para_pendente">Limpar Data/Sala (Voltar a Pendente)</string>
+
+    <!-- ============================================================ -->
+    <!-- UC05 — PAINEL E VALIDAÇÃO DA COORDENAÇÃO + RELATÓRIOS        -->
+    <!-- ============================================================ -->
+    <string name="validacao_titulo">Coordenação de Curso — Reposições (UC05)</string>
+    <string name="validacao_subtitulo">Acompanhe pendências semestrais, analise e aprove propostas de reposição e exporte relatórios locais em filesDir.</string>
+    <string name="validacao_secao_escopo_turma">Recorte por Turma:</string>
+    <string name="validacao_indicador_total">Total: %1$d</string>
+    <string name="validacao_indicador_pendentes">Pendentes: %1$d</string>
+    <string name="validacao_indicador_aguardando">Agend. s/ Validação: %1$d</string>
+    <string name="validacao_indicador_validadas">Validadas: %1$d</string>
+    <string name="validacao_indicador_concluidas">Concluídas: %1$d</string>
+    <string name="validacao_indicador_canceladas">Canceladas: %1$d</string>
+
+    <string name="validacao_secao_criticas_titulo">Disciplinas com Reposições em Aberto vs. Carga Horária</string>
+    <string name="validacao_critica_item_formato">%1$s (%2$s • %3$dh) — %4$d em aberto de %5$d ausência(s)</string>
+    <string name="validacao_criticas_vazia">Nenhuma disciplina possui reposições em aberto neste recorte.</string>
+
+    <string name="validacao_aba_propostas">Propostas para Validar (%1$d)</string>
+    <string name="validacao_aba_todos_planos">Todos os Planos (%1$d)</string>
+    <string name="validacao_aba_relatorios">Relatórios &amp; Logs (%1$d)</string>
+
+    <string name="validacao_editor_titulo">Analisar / Validar Plano — Ausência #%1$s</string>
+    <string name="validacao_botao_aprovar">Aprovar e Validar Plano</string>
+    <string name="validacao_botao_salvar_parecer">Salvar Parecer / Ajuste sem Validar</string>
+    <string name="validacao_botao_selecionar_item">Revisar / Validar</string>
+
+    <!-- Relatórios Locais em filesDir/relatorios (Aula A11) -->
+    <string name="relatorios_secao_titulo">Exportação e Gestão de Relatórios Locais (filesDir/relatorios)</string>
+    <string name="relatorios_botao_exportar">Exportar Relatório do Semestre (.txt)</string>
+    <string name="relatorios_lista_vazia">Nenhum relatório exportado ainda. Toque no botão acima para gerar um arquivo .txt sanitizado.</string>
+    <string name="relatorios_item_metadados">%1$d bytes</string>
+    <string name="relatorios_botao_abrir">Abrir</string>
+    <string name="relatorios_botao_apagar">Apagar</string>
+    <string name="relatorios_dialogo_leitura_titulo">Relatório: %1$s</string>
+    <string name="relatorios_dialogo_excluir_titulo">Apagar Relatório Local</string>
+    <string name="relatorios_dialogo_excluir_mensagem">Tem certeza de que deseja apagar permanentemente o arquivo \"%1$s\" do armazenamento interno?</string>
+
+    <!-- ============================================================ -->
+    <!-- MENSAGENS DE SUCESSO (TipoFeedbackSucesso)                   -->
+    <!-- ============================================================ -->
+    <string name="sucesso_usuario_cadastrado">Usuário \"%1$s\" cadastrado e autenticado com sucesso!</string>
+    <string name="sucesso_ausencia_registrada">Ausência #%1$s e plano de reposição registrados com sucesso!</string>
+    <string name="sucesso_ausencia_atualizada">Ausência #%1$s atualizada com sucesso!</string>
+    <string name="sucesso_ausencia_cancelada">Ausência #%1$s marcada como CANCELADA mantendo rastreabilidade.</string>
+    <string name="sucesso_ausencia_excluida">Ausência #%1$s excluída definitivamente do banco de dados.</string>
+    <string name="sucesso_plano_salvo">Plano de reposição da ausência #%1$s salvo com sucesso!</string>
+    <string name="sucesso_plano_concluido">Reposição da ausência #%1$s marcada como CONCLUÍDA!</string>
+    <string name="sucesso_plano_validado">Plano da ausência #%1$s APROVADO e validado pela Coordenação!</string>
+    <string name="sucesso_parecer_salvo">Parecer/ajuste da Coordenação registrado para a ausência #%1$s.</string>
+    <string name="sucesso_relatorio_exportado">Relatório \"%1$s\" salvo em filesDir/relatorios!</string>
+    <string name="sucesso_relatorio_excluido">Relatório \"%1$s\" removido do armazenamento interno.</string>
+
+    <!-- ============================================================ -->
+    <!-- MENSAGENS DE ERRO DE DOMÍNIO (MotivoErro — Aula A12)         -->
+    <!-- ============================================================ -->
+    <string name="erro_identificador_vazio">Informe seu prontuário ou e-mail institucional.</string>
+    <string name="erro_identificador_invalido">Prontuário ou e-mail institucional em formato inválido.</string>
+    <string name="erro_usuario_nao_encontrado">Nenhum usuário encontrado com este prontuário ou e-mail.</string>
+    <string name="erro_usuario_inativo">Este usuário encontra-se inativo no sistema acadêmico.</string>
+    <string name="erro_prontuario_invalido">Informe um prontuário numérico válido (somente dígitos, maior que zero).</string>
+    <string name="erro_prontuario_duplicado">Já existe um usuário cadastrado com este prontuário.</string>
+    <string name="erro_nome_vazio">Informe o nome completo do usuário.</string>
+    <string name="erro_email_invalido">Informe um e-mail institucional válido terminando em .edu.br.</string>
+    <string name="erro_email_duplicado">Já existe um usuário cadastrado com este e-mail institucional.</string>
+    <string name="erro_turma_obrigatoria_aluno">Selecione a turma vinculada para o perfil de Aluno.</string>
+    <string name="erro_turma_inexistente">A turma selecionada não foi encontrada.</string>
+    <string name="erro_disciplina_obrigatoria">Selecione uma disciplina válida.</string>
+    <string name="erro_disciplina_nao_pertence">Você só pode registrar ausências em disciplinas sob sua titularidade.</string>
+    <string name="erro_data_vazia">Informe a data no formato dd/MM/aaaa.</string>
+    <string name="erro_data_invalida">Data inválida ou inexistente no calendário (use dd/MM/aaaa).</string>
+    <string name="erro_data_fora_do_periodo">A data informada está fora da janela acadêmica permitida (±1 ano).</string>
+    <string name="erro_data_ausencia_apos_reposicao">A data da ausência não pode ser posterior à data de reposição já agendada.</string>
+    <string name="erro_motivo_curto">A justificativa/motivo deve conter pelo menos 5 caracteres úteis.</string>
+    <string name="erro_motivo_longo">O motivo excedeu o limite máximo de 300 caracteres.</string>
+    <string name="erro_data_prevista_obrigatoria">Informe a data prevista da reposição (dd/MM/aaaa).</string>
+    <string name="erro_data_prevista_anterior">A data prevista da reposição não pode ser anterior à data da ausência.</string>
+    <string name="erro_sala_obrigatoria">Informe a sala, laboratório ou modalidade da reposição.</string>
+    <string name="erro_observacoes_longas">As observações excederam o limite máximo de 500 caracteres.</string>
+    <string name="erro_plano_cancelado">Este plano está cancelado; reative-o agendando nova data e sala antes de concluir ou validar.</string>
+    <string name="erro_plano_ja_concluido">Este plano de reposição já foi concluído e não pode ser alterado.</string>
+    <string name="erro_permissao_docente">Operação permitida exclusivamente para usuários ativos com perfil Docente.</string>
+    <string name="erro_permissao_coordenacao">Operação permitida exclusivamente para a Coordenação de Curso.</string>
+    <string name="erro_ausencia_nao_encontrada">O registro de ausência solicitado não foi encontrado.</string>
+    <string name="erro_nao_e_autor">Apenas o docente titular que registrou a ausência pode alterá-la.</string>
+    <string name="erro_relatorio_vazio">Não há ausências no recorte atual para exportar no relatório.</string>
+    <string name="erro_relatorio_nao_encontrado">O arquivo de relatório solicitado não foi encontrado em filesDir.</string>
+    <string name="erro_falha_arquivo">Falha de leitura/escrita no armazenamento interno do dispositivo.</string>
+    <string name="erro_inesperado_generico">Ocorreu uma falha inesperada ao processar a solicitação. Verifique os dados e tente novamente.</string>
+</resources>
+

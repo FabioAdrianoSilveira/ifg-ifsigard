@@ -87,3 +87,35 @@
 - **Teste:** Entrar como `Coordenação de Curso` (`302001`), aprovar uma proposta de reposição pendente de validação, exportar o relatório semestral, abrir o relatório na tela e verificar o arquivo no **Device Explorer**.
 - **O que aconteceu?** O selo *"Validado pela Coordenação"* atualizou imediatamente no cartão e na tabela `planos_reposicao`. O arquivo `.txt` apareceu em `data/data/br.edu.ifsp.ifsigard/files/relatorios/` e pôde ser aberto e lido diretamente na interface.
 
+---
+
+## Etapa 6 — Auditoria Técnica, Melhorias Aplicadas e Validação Automatizada no Emulador
+
+### 6.1. Correções de Confiabilidade, Domínio e Estado
+- **Sincronização do Seed e do Contador de Aberturas (`SeedInicial.kt`, `AuthViewModel.kt`, `MainActivity.kt`):**
+  - `SeedInicial.popularSeNecessario()` passou a usar `Mutex` (`withLock`), eliminando risco de inserção duplicada em recriações rápidas da `Activity`.
+  - Removida a corrida de inicialização entre `carregarAberturas()` e `registrarAbertura()`, centralizando a inicialização em `AuthViewModel.inicializarAbertura(ehNovaAbertura)` para evitar recontagem em rotações de tela.
+- **Proteção de Invariantes em Planos Concluídos/Cancelados (`AusenciaService.kt`):**
+  - `editarAusencia()` agora bloqueia edição de ausências cujo plano já foi marcado como `CONCLUIDA` (`PLANO_JA_CONCLUIDO`).
+  - `salvarParecer()` agora bloqueia ajustes sem validação em planos `CANCELADA` (`PLANO_CANCELADO`) e `CONCLUIDA` (`PLANO_JA_CONCLUIDO`), mantendo permitida a aprovação final (`validarPlano`) de reposições concluídas.
+- **Preservação de Edições na Rotação de Tela (`RegistroAusenciaScreen.kt`, `PlanoReposicaoScreen.kt`, `ValidacaoReposicaoScreen.kt`):**
+  - Adicionado controle `codigoHidratado` com `rememberSaveable`, impedindo que reemissões do Room ou rotações de tela sobrescrevam alterações não salvas nos formulários.
+- **Proteção de Rotas (`AppNavigation.kt`):**
+  - Rotas protegidas redirecionam com segurança para `LOGIN` ou `QUADRO_AUSENCIAS` quando não há sessão ativa ou quando o perfil não tem permissão, eliminando telas em branco após restauração de processo.
+
+### 6.2. Melhorias de Usabilidade e Interface (Material 3)
+- **Filtro por Data no Mural (`UC02` — `QuadroAusenciaScreen.kt`):** integrados os chips *"Hoje"* e *"Filtrar Data"* ligados ao `DatePickerDialog` reutilizável (`DialogoSeletorData` em `ComponentesComuns.kt`, com conversão em `ZoneOffset.UTC` para evitar deslocamento de fuso horário `-03:00`).
+- **Seletor de Calendário e Ergonomia nos Formulários:** `DialogoSeletorData` integrado aos campos de data em `UC03`, `UC04` e `UC05`, com `KeyboardType.Number`, atalhos roláveis em `LazyRow` (sem recorte horizontal em telas estreitas) e ação `ImeAction.Done` no login.
+- **Polimento Visual Verificado em Emulador:**
+  - `SystemBarStyle.dark` aplicado em `MainActivity.kt` garantindo ícones brancos na barra de status sobre a `TopAppBar` verde-escura do IFSP.
+  - `BadgeStatusReposicao` e `BadgeTipoAusencia` protegidos contra quebra de palavra (`maxLines = 1`, `softWrap = false`) e títulos em `Row` configurados com `Modifier.weight(1f)`.
+  - `CartaoAusenciaItem` com `animateContentSize()`, ocultação de ações inválidas em reposições concluídas, remoção das strings fixas restantes (`strings.xml`), estados vazios nas abas da Coordenação e ajuste do diálogo de cancelamento/exclusão para telas compactas.
+  - `TextoUtils.iniciais()` atualizado para ignorar títulos acadêmicos (`Prof.`, `Profa.`, `Dr.`, `Dra.`), exibindo `"FS"` para `"Prof. Fábio de Paula Santos"`.
+
+### 6.3. Evidências de Build e Testes Executados
+- **Testes Unitários (`./gradlew testDebugUnitTest`):** **7/7 aprovados** (`DominioServiceTest`), cobrindo `TextoUtils`, `Converters`, `ArquivoService`, `UC01` (`AuthService`), `UC02` (filtros combináveis incluindo data e busca sem acento), `UC03`, `UC04` e `UC05` (incluindo proteção de planos concluídos/cancelados, titularidade, painel semestral e relatórios).
+- **Análise Estática (`./gradlew lintDebug lintVitalRelease`):** **0 erros**.
+- **Testes Instrumentados Ponta a Ponta no Emulador (`./gradlew connectedDebugAndroidTest` — AVD `IFSIGARD_API37`, Android 17 `x86_64`):** **2/2 aprovados** (`IFSIGARDFluxoEndToEndTest`), validando login real, filtro de data, registro de ausência com plano integrado (`Room 3`), painel da Coordenação e exportação de relatório em `filesDir/relatorios/`.
+- **Validação Manual e Visual do APK Release (`ifg-ifsigard.apk`):** instalado e exercitado no emulador com **0 crashes (`FATAL EXCEPTION`) no Logcat**, confirmação de `databases/ifsigard-db`, `files/aberturas.txt` e `files/logs/acessos.txt`, e inspeção visual das capturas de todas as telas.
+
+

@@ -1,8 +1,10 @@
 package br.edu.ifsp.ifsigard.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -65,12 +67,7 @@ fun AppNavigation(
         composable(route = RotasApp.QUADRO_AUSENCIAS) {
             val usuario = usuarioLogado
             if (usuario == null) {
-                LoginScreen(
-                    authViewModel = authViewModel,
-                    aoAutenticarComSucesso = { logado ->
-                        ausenciaViewModel.configurarFiltroInicialUsuario(logado)
-                    }
-                )
+                RedirecionarParaLogin(navController)
             } else {
                 QuadroAusenciaScreen(
                     usuarioLogado = usuario,
@@ -106,8 +103,10 @@ fun AppNavigation(
         // UC03 — Manter registros de ausência (Novo cadastro + <<include>> UC04)
         composable(route = RotasApp.NOVA_AUSENCIA) {
             val usuario = usuarioLogado
-            if (usuario != null && usuario.perfil == Perfil.DOCENTE) {
-                RegistroAusenciaScreen(
+            when {
+                usuario == null -> RedirecionarParaLogin(navController)
+                usuario.perfil != Perfil.DOCENTE -> RedirecionarParaQuadro(navController)
+                else -> RegistroAusenciaScreen(
                     usuarioLogado = usuario,
                     ausenciaCodigoEdicao = null,
                     ausenciaViewModel = ausenciaViewModel,
@@ -123,8 +122,10 @@ fun AppNavigation(
         ) { backStackEntry ->
             val usuario = usuarioLogado
             val codigo = backStackEntry.arguments?.getLong("ausenciaCodigo")
-            if (usuario != null && usuario.perfil == Perfil.DOCENTE && codigo != null) {
-                RegistroAusenciaScreen(
+            when {
+                usuario == null -> RedirecionarParaLogin(navController)
+                usuario.perfil != Perfil.DOCENTE || codigo == null -> RedirecionarParaQuadro(navController)
+                else -> RegistroAusenciaScreen(
                     usuarioLogado = usuario,
                     ausenciaCodigoEdicao = codigo,
                     ausenciaViewModel = ausenciaViewModel,
@@ -140,8 +141,10 @@ fun AppNavigation(
         ) { backStackEntry ->
             val usuario = usuarioLogado
             val codigo = backStackEntry.arguments?.getLong("ausenciaCodigo")
-            if (usuario != null && usuario.perfil == Perfil.DOCENTE && codigo != null) {
-                PlanoReposicaoScreen(
+            when {
+                usuario == null -> RedirecionarParaLogin(navController)
+                usuario.perfil != Perfil.DOCENTE || codigo == null -> RedirecionarParaQuadro(navController)
+                else -> PlanoReposicaoScreen(
                     usuarioLogado = usuario,
                     ausenciaCodigo = codigo,
                     ausenciaViewModel = ausenciaViewModel,
@@ -163,14 +166,36 @@ fun AppNavigation(
             val usuario = usuarioLogado
             val codigoArg = backStackEntry.arguments?.getLong("ausenciaCodigo") ?: -1L
             val codigoInicial = codigoArg.takeIf { it > 0L }
-            if (usuario != null && usuario.perfil == Perfil.COORDENACAO) {
-                ValidacaoReposicaoScreen(
+            when {
+                usuario == null -> RedirecionarParaLogin(navController)
+                usuario.perfil != Perfil.COORDENACAO -> RedirecionarParaQuadro(navController)
+                else -> ValidacaoReposicaoScreen(
                     usuarioLogado = usuario,
                     ausenciaCodigoInicial = codigoInicial,
                     ausenciaViewModel = ausenciaViewModel,
                     aoVoltar = { navController.popBackStack() }
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun RedirecionarParaLogin(navController: NavHostController) {
+    LaunchedEffect(Unit) {
+        navController.navigate(RotasApp.LOGIN) {
+            popUpTo(0) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
+}
+
+@Composable
+private fun RedirecionarParaQuadro(navController: NavHostController) {
+    LaunchedEffect(Unit) {
+        navController.navigate(RotasApp.QUADRO_AUSENCIAS) {
+            popUpTo(RotasApp.QUADRO_AUSENCIAS) { inclusive = true }
+            launchSingleTop = true
         }
     }
 }

@@ -1,5 +1,6 @@
 package br.edu.ifsp.ifsigard.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,6 +36,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +71,9 @@ import br.edu.ifsp.ifsigard.ui.theme.IfVerdeClaroContainer
 import br.edu.ifsp.ifsigard.ui.theme.IfVerdePrimario
 import br.edu.ifsp.ifsigard.ui.theme.IfVermelhoClaroContainer
 import br.edu.ifsp.ifsigard.ui.theme.IfVermelhoDestaque
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /** Avatar circular com as iniciais do nome extraídas via TextoUtils.iniciais() (Aula A10). */
 @Composable
@@ -112,6 +120,8 @@ fun BadgeStatusReposicao(
             color = corTexto,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
     }
@@ -139,6 +149,8 @@ fun BadgeTipoAusencia(
             text = rotulo,
             color = corTexto,
             style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            softWrap = false,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
     }
@@ -206,7 +218,9 @@ fun CartaoAusenciaItem(
     val ehCoordenacao = usuarioLogado?.perfil == Perfil.COORDENACAO
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
@@ -220,13 +234,14 @@ fun CartaoAusenciaItem(
             // Linha 1: Protocolo + Badges (Tipo + Status)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.card_protocolo_formato, codigoFormatado, dataRegistroTexto),
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -354,31 +369,44 @@ fun CartaoAusenciaItem(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (ehAutorDocente) {
-                        OutlinedButton(onClick = { aoEditarAusencia(item) }) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.card_acao_editar_ausencia))
+                        val ehConcluida = item.status == StatusReposicao.CONCLUIDA
+                        if (!ehConcluida) {
+                            OutlinedButton(onClick = { aoEditarAusencia(item) }) {
+                                Icon(
+                                    imageVector = Icons.Default.Edit,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(stringResource(R.string.card_acao_editar_ausencia))
+                            }
                         }
                         FilledTonalButton(onClick = { aoGerenciarPlano(item) }) {
-                            Text(stringResource(R.string.card_acao_gerenciar_plano))
+                            Text(
+                                stringResource(
+                                    if (ehConcluida) {
+                                        R.string.card_acao_ver_plano
+                                    } else {
+                                        R.string.card_acao_gerenciar_plano
+                                    }
+                                )
+                            )
                         }
-                        OutlinedButton(
-                            onClick = { aoSolicitarCancelamento(item) },
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.card_acao_cancelar_ausencia))
+                        if (!ehConcluida) {
+                            OutlinedButton(
+                                onClick = { aoSolicitarCancelamento(item) },
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(stringResource(R.string.card_acao_cancelar_ausencia))
+                            }
                         }
                     }
 
@@ -417,30 +445,77 @@ fun DialogoConfirmarCancelamentoAusencia(
             Text(text = stringResource(R.string.dialogo_cancelar_titulo, codigoFormatado))
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(text = stringResource(R.string.dialogo_cancelar_mensagem))
-            }
-        },
-        confirmButton = {
-            FilledTonalButton(onClick = aoConfirmarCancelamentoRastreavel) {
-                Text(stringResource(R.string.dialogo_botao_marcar_cancelada))
-            }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextButton(
+                FilledTonalButton(
+                    onClick = aoConfirmarCancelamentoRastreavel,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.dialogo_botao_marcar_cancelada))
+                }
+                OutlinedButton(
                     onClick = aoConfirmarExclusaoDefinitiva,
-                    colors = ButtonDefaults.textButtonColors(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
                     )
                 ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(stringResource(R.string.dialogo_botao_excluir_definitivo))
                 }
-                TextButton(onClick = aoDispensar) {
-                    Text(stringResource(R.string.acao_fechar))
-                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = aoDispensar) {
+                Text(stringResource(R.string.acao_fechar))
             }
         }
     )
+}
+
+/**
+ * Seletor visual de data em Material 3 (`DatePickerDialog`) com conversão em UTC para
+ * evitar deslocamento de fuso horário (-03:00) ao escolher dias no calendário.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DialogoSeletorData(
+    dataInicial: LocalDate?,
+    aoSelecionarData: (LocalDate) -> Unit,
+    aoDispensar: () -> Unit
+) {
+    val millisIniciais = dataInicial?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+    val estadoCalendario = rememberDatePickerState(initialSelectedDateMillis = millisIniciais)
+    DatePickerDialog(
+        onDismissRequest = aoDispensar,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val selecionada = estadoCalendario.selectedDateMillis?.let { ms ->
+                        Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()
+                    }
+                    if (selecionada != null) {
+                        aoSelecionarData(selecionada)
+                    }
+                    aoDispensar()
+                },
+                enabled = estadoCalendario.selectedDateMillis != null
+            ) {
+                Text(stringResource(R.string.acao_confirmar))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = aoDispensar) {
+                Text(stringResource(R.string.acao_cancelar))
+            }
+        }
+    ) {
+        DatePicker(state = estadoCalendario)
+    }
 }
 

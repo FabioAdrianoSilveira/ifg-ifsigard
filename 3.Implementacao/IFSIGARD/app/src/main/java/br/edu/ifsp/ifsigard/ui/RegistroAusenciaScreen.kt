@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -47,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +62,7 @@ import br.edu.ifsp.ifsigard.service.CampoFormulario
 import br.edu.ifsp.ifsigard.service.DadosAusencia
 import br.edu.ifsp.ifsigard.service.TextoUtils
 import br.edu.ifsp.ifsigard.ui.components.BadgeTipoAusencia
+import br.edu.ifsp.ifsigard.ui.components.DialogoSeletorData
 import br.edu.ifsp.ifsigard.ui.components.horarioPadraoTurno
 import br.edu.ifsp.ifsigard.ui.components.rotuloTurno
 import br.edu.ifsp.ifsigard.ui.components.traduzirErro
@@ -124,6 +128,10 @@ fun RegistroAusenciaScreen(
         mutableStateOf(ausenciaExistente?.plano?.observacoes.orEmpty())
     }
 
+    var codigoHidratado by rememberSaveable(ausenciaCodigoEdicao) {
+        mutableStateOf(ausenciaExistente?.ausencia?.codigo)
+    }
+
     // Garante disciplina padrão assim que o Flow do Room emitir as disciplinas do docente
     LaunchedEffect(disciplinasDocente) {
         if (disciplinaSelecionada == null && disciplinasDocente.isNotEmpty()) {
@@ -131,9 +139,9 @@ fun RegistroAusenciaScreen(
         }
     }
 
-    // Preenche dados caso a edição carregue após a primeira composição
-    LaunchedEffect(ausenciaExistente) {
-        if (ausenciaExistente != null) {
+    // Hidrata os campos uma única vez por ausência para não sobrescrever edições em rotações
+    LaunchedEffect(ausenciaExistente?.ausencia?.codigo) {
+        if (ausenciaExistente != null && codigoHidratado != ausenciaExistente.ausencia.codigo) {
             disciplinaSelecionada = ausenciaExistente.ausencia.disciplinaCodigo
             dataAusenciaTexto = TextoUtils.formatarData(ausenciaExistente.ausencia.dataAusencia)
             val (h, m) = TextoUtils.separarMotivo(ausenciaExistente.ausencia.motivo)
@@ -142,6 +150,7 @@ fun RegistroAusenciaScreen(
             dataPrevistaTexto = TextoUtils.formatarData(ausenciaExistente.plano?.dataPrevista)
             salaTexto = ausenciaExistente.plano?.sala.orEmpty()
             observacoesTexto = ausenciaExistente.plano?.observacoes.orEmpty()
+            codigoHidratado = ausenciaExistente.ausencia.codigo
         }
     }
 
@@ -255,6 +264,8 @@ fun ConteudoRegistroAusencia(
     val hoje = remember { LocalDate.now() }
     val dataConvertida = TextoUtils.parseData(dataAusenciaTexto)
     val ehPlanejada = dataConvertida?.isAfter(hoje) == true
+    var exibirSeletorDataAusencia by rememberSaveable { mutableStateOf(false) }
+    var exibirSeletorDataPrevista by rememberSaveable { mutableStateOf(false) }
 
     val tituloBarra = if (ausenciaCodigoEdicao == null) {
         stringResource(R.string.registro_ausencia_titulo_novo)
@@ -374,9 +385,18 @@ fun ConteudoRegistroAusencia(
                         value = dataAusenciaTexto,
                         onValueChange = aoAlterarDataAusencia,
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.registro_campo_data_label)) },
                         placeholder = { Text(stringResource(R.string.registro_campo_data_placeholder)) },
+                        trailingIcon = {
+                            IconButton(onClick = { exibirSeletorDataAusencia = true }) {
+                                Icon(
+                                    imageVector = Icons.Default.DateRange,
+                                    contentDescription = stringResource(R.string.acao_selecionar_data)
+                                )
+                            }
+                        },
                         isError = erroData,
                         supportingText = {
                             if (erroData && mensagemErro != null) {
@@ -385,20 +405,23 @@ fun ConteudoRegistroAusencia(
                         }
                     )
 
-                    Row(
+                    LazyRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        item {
                             AssistChip(
                                 onClick = { aoAlterarDataAusencia(TextoUtils.formatarData(hoje)) },
                                 label = { Text(stringResource(R.string.registro_atalho_data_hoje)) }
                             )
+                        }
+                        item {
                             AssistChip(
                                 onClick = { aoAlterarDataAusencia(TextoUtils.formatarData(hoje.plusDays(1))) },
                                 label = { Text(stringResource(R.string.registro_atalho_data_amanha)) }
                             )
+                        }
+                        item {
                             AssistChip(
                                 onClick = { aoAlterarDataAusencia(TextoUtils.formatarData(hoje.plusDays(7))) },
                                 label = { Text(stringResource(R.string.registro_atalho_data_proxima_semana)) }
@@ -509,6 +532,7 @@ fun ConteudoRegistroAusencia(
                             value = dataPrevistaTexto,
                             onValueChange = aoAlterarDataPrevista,
                             singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text(stringResource(R.string.plano_campo_data_prevista_label)) },
                             placeholder = {
@@ -519,6 +543,14 @@ fun ConteudoRegistroAusencia(
                                     )
                                 )
                             },
+                            trailingIcon = {
+                                IconButton(onClick = { exibirSeletorDataPrevista = true }) {
+                                    Icon(
+                                        imageVector = Icons.Default.DateRange,
+                                        contentDescription = stringResource(R.string.acao_selecionar_data)
+                                    )
+                                }
+                            },
                             isError = erroDataPrevista,
                             supportingText = {
                                 if (erroDataPrevista && mensagemErro != null) {
@@ -528,19 +560,31 @@ fun ConteudoRegistroAusencia(
                         )
 
                         val baseDataReposicao = dataConvertida ?: hoje
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AssistChip(
-                                onClick = {
-                                    aoAlterarDataPrevista(TextoUtils.formatarData(baseDataReposicao.plusDays(3)))
-                                },
-                                label = { Text(stringResource(R.string.plano_atalho_data_mais_3_dias)) }
-                            )
-                            AssistChip(
-                                onClick = {
-                                    aoAlterarDataPrevista(TextoUtils.formatarData(baseDataReposicao.plusDays(7)))
-                                },
-                                label = { Text(stringResource(R.string.plano_atalho_data_mais_7_dias)) }
-                            )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            item {
+                                AssistChip(
+                                    onClick = {
+                                        aoAlterarDataPrevista(TextoUtils.formatarData(baseDataReposicao.plusDays(3)))
+                                    },
+                                    label = { Text(stringResource(R.string.plano_atalho_data_mais_3_dias)) }
+                                )
+                            }
+                            item {
+                                AssistChip(
+                                    onClick = {
+                                        aoAlterarDataPrevista(TextoUtils.formatarData(baseDataReposicao.plusDays(7)))
+                                    },
+                                    label = { Text(stringResource(R.string.plano_atalho_data_mais_7_dias)) }
+                                )
+                            }
+                            item {
+                                AssistChip(
+                                    onClick = {
+                                        aoAlterarDataPrevista(TextoUtils.formatarData(baseDataReposicao.plusDays(14)))
+                                    },
+                                    label = { Text(stringResource(R.string.plano_atalho_data_mais_14_dias)) }
+                                )
+                            }
                         }
 
                         Text(
@@ -620,6 +664,23 @@ fun ConteudoRegistroAusencia(
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+
+    if (exibirSeletorDataAusencia) {
+        DialogoSeletorData(
+            dataInicial = dataConvertida ?: hoje,
+            aoSelecionarData = { data -> aoAlterarDataAusencia(TextoUtils.formatarData(data)) },
+            aoDispensar = { exibirSeletorDataAusencia = false }
+        )
+    }
+
+    if (exibirSeletorDataPrevista) {
+        val dataPrevistaAtual = TextoUtils.parseData(dataPrevistaTexto) ?: (dataConvertida ?: hoje).plusDays(7)
+        DialogoSeletorData(
+            dataInicial = dataPrevistaAtual,
+            aoSelecionarData = { data -> aoAlterarDataPrevista(TextoUtils.formatarData(data)) },
+            aoDispensar = { exibirSeletorDataPrevista = false }
+        )
     }
 }
 

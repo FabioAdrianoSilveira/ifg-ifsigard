@@ -119,11 +119,12 @@ class AusenciaService(
 
     suspend fun editarAusencia(usuario: Usuario, codigo: Long, dados: DadosAusencia) {
         val existente = buscarAusenciaDoAutor(usuario, codigo)
+        val plano = planoDao.buscarPorAusencia(codigo)
+        permitir(plano?.status != StatusReposicao.CONCLUIDA, MotivoErro.PLANO_JA_CONCLUIDO)
         val disciplina = validarDisciplina(usuario, dados.disciplinaCodigo)
         val dataAusencia = validarData(dados.dataTexto, CampoFormulario.DATA_AUSENCIA)
         val motivo = validarMotivo(dados.horario, dados.motivo)
 
-        val plano = planoDao.buscarPorAusencia(codigo)
         val dataPrevista = plano?.dataPrevista
         validar(dataPrevista == null || !dataPrevista.isBefore(dataAusencia),
             CampoFormulario.DATA_AUSENCIA, MotivoErro.DATA_AUSENCIA_APOS_REPOSICAO)
@@ -240,6 +241,8 @@ class AusenciaService(
         val ausencia = ausenciaDao.buscarPorCodigo(ausenciaCodigo)
             ?: throw OperacaoNaoPermitidaException(MotivoErro.AUSENCIA_NAO_ENCONTRADA)
         val plano = planoDao.buscarPorAusencia(ausenciaCodigo) ?: PlanoReposicao(ausenciaCodigo = ausenciaCodigo)
+        permitir(plano.status != StatusReposicao.CANCELADA, MotivoErro.PLANO_CANCELADO)
+        permitir(plano.status != StatusReposicao.CONCLUIDA, MotivoErro.PLANO_JA_CONCLUIDO)
         val observacoes = validarObservacoes(dados.observacoes)
 
         val dataPrevista = if (dados.dataPrevistaTexto.isBlank()) {

@@ -36,9 +36,11 @@ object TextoUtils {
     fun primeiroNome(nome: String): String =
         nome.trim().split(" ").firstOrNull { it.isNotBlank() } ?: ""
 
-    /** Iniciais para o avatar: "João Pedro Freitas" -> "JF" (primeiro + último nome). */
+    /** Iniciais para o avatar: "Prof. João Pedro Freitas" -> "JF" (ignora títulos acadêmicos). */
     fun iniciais(nome: String): String {
-        val partes = nome.trim().split(" ").filter { it.isNotBlank() }
+        val titulos = setOf("prof.", "profa.", "dr.", "dra.", "me.", "ms.")
+        val todasPartes = nome.trim().split(" ").filter { it.isNotBlank() }
+        val partes = todasPartes.filterNot { it.lowercase() in titulos }.ifEmpty { todasPartes }
         return when {
             partes.isEmpty() -> "?"
             partes.size == 1 -> partes.first().take(2).uppercase()

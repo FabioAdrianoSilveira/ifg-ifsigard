@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -52,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -287,6 +289,14 @@ fun ConteudoLogin(
                         onValueChange = aoAlterarIdentificador,
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (!autenticando) {
+                                    aoClicarEntrar()
+                                }
+                            }
+                        ),
                         label = { Text(stringResource(R.string.login_campo_identificador_label)) },
                         placeholder = { Text(stringResource(R.string.login_campo_identificador_placeholder)) },
                         isError = erroCampoIdentificador != null,
@@ -575,6 +585,14 @@ fun DialogoNovoUsuarioLocal(
                             color = MaterialTheme.colorScheme.error
                         )
                     }
+                }
+
+                if (campoComErro == null && mensagemErro != null) {
+                    Text(
+                        text = mensagemErro,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         },

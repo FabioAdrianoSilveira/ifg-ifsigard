@@ -1,9 +1,12 @@
 package br.edu.ifsp.ifsigard
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.edu.ifsp.ifsigard.dao.AppDatabase
@@ -55,15 +58,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
 
+        val ehNovaAbertura = savedInstanceState == null
         lifecycleScope.launch(Dispatchers.IO) {
             SeedInicial.popularSeNecessario(database)
-            if (savedInstanceState == null) {
-                authService.registrarAbertura()
-            } else {
-                authService.carregarAberturas()
-            }
         }
 
         setContent {
@@ -74,6 +75,10 @@ class MainActivity : ComponentActivity() {
                 val ausenciaViewModel: AusenciaViewModel = viewModel(
                     factory = AusenciaViewModel.factory(ausenciaService)
                 )
+
+                LaunchedEffect(Unit) {
+                    authViewModel.inicializarAbertura(ehNovaAbertura = ehNovaAbertura)
+                }
 
                 AppNavigation(
                     authViewModel = authViewModel,

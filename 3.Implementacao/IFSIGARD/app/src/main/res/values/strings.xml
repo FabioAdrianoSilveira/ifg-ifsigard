@@ -14,6 +14,8 @@
     <string name="acao_fechar">Fechar</string>
     <string name="acao_salvar">Salvar</string>
     <string name="acao_confirmar">Confirmar</string>
+    <string name="acao_selecionar_data">Selecionar data no calendário</string>
+    <string name="acao_limpar_data">Limpar filtro de data</string>
 
     <!-- ============================================================ -->
     <!-- ENUMERAÇÕES (Perfil, Turno, StatusReposicao)                 -->
@@ -130,6 +132,9 @@
     <string name="quadro_filtro_disciplina_todas">Todas as Disciplinas</string>
     <string name="quadro_filtro_disciplina_prefixo">Disc.: %1$s</string>
     <string name="quadro_filtro_minhas_ausencias">Minhas Ausências</string>
+    <string name="quadro_filtro_data_hoje">Hoje</string>
+    <string name="quadro_filtro_data_escolher">Filtrar Data</string>
+    <string name="quadro_filtro_data_prefixo">Data: %1$s</string>
     <string name="quadro_filtro_limpar">Limpar Filtros</string>
     <string name="quadro_carregando">Carregando mural de ausências…</string>
     <string name="quadro_lista_vazia_titulo">Nenhuma ausência encontrada</string>
@@ -154,6 +159,7 @@
     <!-- Ações contextuais nos cartões -->
     <string name="card_acao_editar_ausencia">Editar Ausência</string>
     <string name="card_acao_gerenciar_plano">Plano de Reposição</string>
+    <string name="card_acao_ver_plano">Ver Plano Concluído</string>
     <string name="card_acao_cancelar_ausencia">Cancelar / Excluir</string>
     <string name="card_acao_validar_coordenacao">Analisar / Validar (UC05)</string>
 
@@ -196,6 +202,7 @@
     <string name="plano_titulo">Plano de Reposição — Ausência #%1$s (UC04)</string>
     <string name="plano_resumo_ausencia">%1$s (%2$s) • Ausência em %3$s (%4$s)</string>
     <string name="plano_aviso_revalidacao">Atenção: se o plano já estiver validado pela Coordenação, alterar a data prevista ou a sala exigirá nova validação ([PREMISSA P03]).</string>
+    <string name="plano_aviso_concluido">Esta reposição já foi marcada como CONCLUÍDA e está bloqueada para alterações.</string>
     <string name="plano_campo_data_prevista_label">Data Prevista da Reposição (dd/MM/aaaa)</string>
     <string name="plano_campo_data_prevista_placeholder">Não pode ser anterior a %1$s</string>
     <string name="plano_atalho_data_mais_3_dias">+3 dias após ausência</string>
@@ -232,6 +239,12 @@
     <string name="validacao_aba_relatorios">Relatórios &amp; Logs (%1$d)</string>
 
     <string name="validacao_editor_titulo">Analisar / Validar Plano — Ausência #%1$s</string>
+    <string name="validacao_editor_subtitulo_formato">%1$s (%2$s) • Docente: %3$s • Ausência em %4$s</string>
+    <string name="validacao_card_titulo_formato">#%1$s • %2$s (%3$s)</string>
+    <string name="validacao_card_docente_data_formato">Docente: %1$s • Ausência: %2$s</string>
+    <string name="validacao_aba_propostas_vazia_titulo">Nenhuma proposta aguardando validação</string>
+    <string name="validacao_aba_propostas_vazia_subtitulo">Todas as reposições ativas deste recorte já foram validadas pela Coordenação.</string>
+    <string name="validacao_aba_todos_vazia">Nenhuma ausência registrada para o recorte de turma selecionado.</string>
     <string name="validacao_botao_aprovar">Aprovar e Validar Plano</string>
     <string name="validacao_botao_salvar_parecer">Salvar Parecer / Ajuste sem Validar</string>
     <string name="validacao_botao_selecionar_item">Revisar / Validar</string>

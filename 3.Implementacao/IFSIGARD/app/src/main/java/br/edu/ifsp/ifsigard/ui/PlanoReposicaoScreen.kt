@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -47,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,6 +71,7 @@ import br.edu.ifsp.ifsigard.service.CampoFormulario
 import br.edu.ifsp.ifsigard.service.DadosPlano
 import br.edu.ifsp.ifsigard.service.TextoUtils
 import br.edu.ifsp.ifsigard.ui.components.BadgeStatusReposicao
+import br.edu.ifsp.ifsigard.ui.components.DialogoSeletorData
 import br.edu.ifsp.ifsigard.ui.components.SeloValidacaoCoordenacao
 import br.edu.ifsp.ifsigard.ui.components.rotuloTurno
 import br.edu.ifsp.ifsigard.ui.components.traduzirErro
@@ -105,11 +109,17 @@ fun PlanoReposicaoScreen(
         mutableStateOf(item?.plano?.observacoes.orEmpty())
     }
 
-    LaunchedEffect(item) {
-        if (item != null) {
+    var codigoHidratado by rememberSaveable(ausenciaCodigo) {
+        mutableStateOf(item?.ausencia?.codigo)
+    }
+
+    // Hidrata uma única vez por ausência para preservar edições do docente em rotações
+    LaunchedEffect(item?.ausencia?.codigo) {
+        if (item != null && codigoHidratado != item.ausencia.codigo) {
             dataPrevistaTexto = TextoUtils.formatarData(item.plano?.dataPrevista)
             salaTexto = item.plano?.sala.orEmpty()
             observacoesTexto = item.plano?.observacoes.orEmpty()
+            codigoHidratado = item.ausencia.codigo
         }
     }
 
@@ -219,6 +229,9 @@ fun ConteudoPlanoReposicao(
     val codigoFormatado = TextoUtils.formatarCodigo(ausenciaCodigo)
     val dataAusencia = item?.ausencia?.dataAusencia ?: LocalDate.now()
     val dataAusenciaTexto = TextoUtils.formatarData(dataAusencia)
+    val ehConcluida = item?.status == StatusReposicao.CONCLUIDA
+    val editavel = !salvando && !ehConcluida
+    var exibirSeletorData by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -270,7 +283,7 @@ fun ConteudoPlanoReposicao(
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -282,12 +295,19 @@ fun ConteudoPlanoReposicao(
                                     rotuloTurno(item.disciplina?.turno ?: Turno.NOTURNO)
                                 ),
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f)
                             )
                             BadgeStatusReposicao(status = item.status)
                         }
+                        val (horarioMotivo, textoMotivo) = TextoUtils.separarMotivo(item.ausencia.motivo)
+                        val motivoExibido = if (horarioMotivo.isNotBlank()) {
+                            "$textoMotivo ($horarioMotivo)"
+                        } else {
+                            textoMotivo
+                        }
                         Text(
-                            text = stringResource(R.string.card_motivo_prefixo, item.ausencia.motivo),
+                            text = stringResource(R.string.card_motivo_prefixo, motivoExibido),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         SeloValidacaoCoordenacao(validado = item.plano?.validadoCoordenacao == true)
@@ -295,16 +315,30 @@ fun ConteudoPlanoReposicao(
                 }
             }
 
-            // Aviso sobre [PREMISSA P03] (revalidação automática em caso de alteração)
+            // Aviso sobre status concluído ou sobre [PREMISSA P03] (revalidação automática)
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = if (ehConcluida) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.primaryContainer
+                },
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = stringResource(R.string.plano_aviso_revalidacao),
+                    text = stringResource(
+                        if (ehConcluida) {
+                            R.string.plano_aviso_concluido
+                        } else {
+                            R.string.plano_aviso_revalidacao
+                        }
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = if (ehConcluida) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    },
                     modifier = Modifier.padding(12.dp)
                 )
             }
@@ -325,11 +359,24 @@ fun ConteudoPlanoReposicao(
                     OutlinedTextField(
                         value = dataPrevistaTexto,
                         onValueChange = aoAlterarDataPrevista,
+                        enabled = editavel,
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.plano_campo_data_prevista_label)) },
                         placeholder = {
                             Text(stringResource(R.string.plano_campo_data_prevista_placeholder, dataAusenciaTexto))
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = { exibirSeletorData = true },
+                                enabled = editavel
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.DateRange,
+                                    contentDescription = stringResource(R.string.acao_selecionar_data)
+                                )
+                            }
                         },
                         isError = erroDataPrevista,
                         supportingText = {
@@ -339,25 +386,34 @@ fun ConteudoPlanoReposicao(
                         }
                     )
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AssistChip(
-                            onClick = {
-                                aoAlterarDataPrevista(TextoUtils.formatarData(dataAusencia.plusDays(3)))
-                            },
-                            label = { Text(stringResource(R.string.plano_atalho_data_mais_3_dias)) }
-                        )
-                        AssistChip(
-                            onClick = {
-                                aoAlterarDataPrevista(TextoUtils.formatarData(dataAusencia.plusDays(7)))
-                            },
-                            label = { Text(stringResource(R.string.plano_atalho_data_mais_7_dias)) }
-                        )
-                        AssistChip(
-                            onClick = {
-                                aoAlterarDataPrevista(TextoUtils.formatarData(dataAusencia.plusDays(14)))
-                            },
-                            label = { Text(stringResource(R.string.plano_atalho_data_mais_14_dias)) }
-                        )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            AssistChip(
+                                enabled = editavel,
+                                onClick = {
+                                    aoAlterarDataPrevista(TextoUtils.formatarData(dataAusencia.plusDays(3)))
+                                },
+                                label = { Text(stringResource(R.string.plano_atalho_data_mais_3_dias)) }
+                            )
+                        }
+                        item {
+                            AssistChip(
+                                enabled = editavel,
+                                onClick = {
+                                    aoAlterarDataPrevista(TextoUtils.formatarData(dataAusencia.plusDays(7)))
+                                },
+                                label = { Text(stringResource(R.string.plano_atalho_data_mais_7_dias)) }
+                            )
+                        }
+                        item {
+                            AssistChip(
+                                enabled = editavel,
+                                onClick = {
+                                    aoAlterarDataPrevista(TextoUtils.formatarData(dataAusencia.plusDays(14)))
+                                },
+                                label = { Text(stringResource(R.string.plano_atalho_data_mais_14_dias)) }
+                            )
+                        }
                     }
 
                     HorizontalDivider()
@@ -371,6 +427,7 @@ fun ConteudoPlanoReposicao(
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(salasRapidas) { salaSugerida ->
                             AssistChip(
+                                enabled = editavel,
                                 onClick = { aoAlterarSala(salaSugerida) },
                                 label = { Text(salaSugerida) }
                             )
@@ -381,6 +438,7 @@ fun ConteudoPlanoReposicao(
                     OutlinedTextField(
                         value = salaTexto,
                         onValueChange = aoAlterarSala,
+                        enabled = editavel,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.plano_campo_sala_label)) },
@@ -397,6 +455,7 @@ fun ConteudoPlanoReposicao(
                     OutlinedTextField(
                         value = observacoesTexto,
                         onValueChange = aoAlterarObservacoes,
+                        enabled = editavel,
                         minLines = 3,
                         maxLines = 5,
                         modifier = Modifier.fillMaxWidth(),
@@ -417,33 +476,39 @@ fun ConteudoPlanoReposicao(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
-                    onClick = aoSalvarAgendamento,
-                    enabled = !salvando,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.plano_botao_salvar_agendamento))
-                }
+                if (!ehConcluida) {
+                    Button(
+                        onClick = aoSalvarAgendamento,
+                        enabled = editavel,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.plano_botao_salvar_agendamento))
+                    }
 
-                FilledTonalButton(
-                    onClick = aoConcluirReposicao,
-                    enabled = !salvando,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null)
-                    Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-                    Text(stringResource(R.string.plano_botao_concluir_reposicao))
+                    FilledTonalButton(
+                        onClick = aoConcluirReposicao,
+                        enabled = editavel,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null)
+                        Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+                        Text(stringResource(R.string.plano_botao_concluir_reposicao))
+                    }
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TextButton(
-                        onClick = aoLimparParaPendente,
-                        enabled = !salvando
-                    ) {
-                        Text(stringResource(R.string.plano_botao_limpar_para_pendente))
+                    if (!ehConcluida) {
+                        TextButton(
+                            onClick = aoLimparParaPendente,
+                            enabled = editavel
+                        ) {
+                            Text(stringResource(R.string.plano_botao_limpar_para_pendente))
+                        }
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                     OutlinedButton(onClick = aoVoltar) {
                         Text(stringResource(R.string.acao_voltar))
@@ -452,6 +517,15 @@ fun ConteudoPlanoReposicao(
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+
+    if (exibirSeletorData) {
+        val dataAtual = TextoUtils.parseData(dataPrevistaTexto) ?: dataAusencia.plusDays(7)
+        DialogoSeletorData(
+            dataInicial = dataAtual,
+            aoSelecionarData = { data -> aoAlterarDataPrevista(TextoUtils.formatarData(data)) },
+            aoDispensar = { exibirSeletorData = false }
+        )
     }
 }
 

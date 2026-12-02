@@ -15,10 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -57,6 +59,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -83,6 +86,7 @@ import br.edu.ifsp.ifsigard.service.CampoFormulario
 import br.edu.ifsp.ifsigard.service.DadosPlano
 import br.edu.ifsp.ifsigard.service.TextoUtils
 import br.edu.ifsp.ifsigard.ui.components.BadgeStatusReposicao
+import br.edu.ifsp.ifsigard.ui.components.DialogoSeletorData
 import br.edu.ifsp.ifsigard.ui.components.SeloValidacaoCoordenacao
 import br.edu.ifsp.ifsigard.ui.components.traduzirErro
 import br.edu.ifsp.ifsigard.ui.components.traduzirSucesso
@@ -143,12 +147,18 @@ fun ValidacaoReposicaoScreen(
         mutableStateOf(itemSelecionado?.plano?.observacoes.orEmpty())
     }
 
-    LaunchedEffect(itemSelecionado) {
-        if (itemSelecionado != null) {
+    var codigoHidratado by rememberSaveable(ausenciaCodigoInicial) {
+        mutableStateOf(itemSelecionado?.ausencia?.codigo)
+    }
+
+    // Hidrata os campos uma única vez por item selecionado para não sobrescrever edições em rotações
+    LaunchedEffect(itemSelecionado?.ausencia?.codigo, codigoHidratado) {
+        if (itemSelecionado != null && codigoHidratado != itemSelecionado.ausencia.codigo) {
             codigoSelecionado = itemSelecionado.ausencia.codigo
             dataPrevistaTexto = TextoUtils.formatarData(itemSelecionado.plano?.dataPrevista)
             salaTexto = itemSelecionado.plano?.sala.orEmpty()
             observacoesTexto = itemSelecionado.plano?.observacoes.orEmpty()
+            codigoHidratado = itemSelecionado.ausencia.codigo
         }
     }
 
@@ -218,7 +228,8 @@ fun ValidacaoReposicaoScreen(
                     dataPrevistaTexto = dataPrevistaTexto,
                     sala = salaTexto,
                     observacoes = observacoesTexto
-                )
+                ),
+                aoSucesso = { codigoHidratado = null }
             )
         },
         aoSalvarParecerSemValidar = {
@@ -230,7 +241,8 @@ fun ValidacaoReposicaoScreen(
                     dataPrevistaTexto = dataPrevistaTexto,
                     sala = salaTexto,
                     observacoes = observacoesTexto
-                )
+                ),
+                aoSucesso = { codigoHidratado = null }
             )
         },
         aoExportarRelatorio = {
@@ -324,6 +336,7 @@ fun ConteudoValidacaoReposicao(
     modifier: Modifier = Modifier
 ) {
     var abaSelecionada by rememberSaveable { mutableIntStateOf(0) }
+    var exibirSeletorData by rememberSaveable { mutableStateOf(false) }
     val salasRapidas = stringArrayResource(R.array.opcoes_salas_rapidas)
 
     Scaffold(
@@ -494,25 +507,41 @@ fun ConteudoValidacaoReposicao(
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     text = stringResource(R.string.validacao_editor_titulo, codigoFormatado),
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.weight(1f)
                                 )
                                 BadgeStatusReposicao(status = itemSelecionado.status)
                             }
 
+                            val (horarioMotivo, textoMotivo) = TextoUtils.separarMotivo(itemSelecionado.ausencia.motivo)
+                            val motivoExibido = if (horarioMotivo.isNotBlank()) {
+                                "$textoMotivo ($horarioMotivo)"
+                            } else {
+                                textoMotivo
+                            }
+                            val ehCancelada = itemSelecionado.status == StatusReposicao.CANCELADA
+                            val ehConcluida = itemSelecionado.status == StatusReposicao.CONCLUIDA
+                            val camposEditaveis = !salvando && !ehCancelada
+
                             Text(
-                                text = "${itemSelecionado.disciplina?.sigla.orEmpty()} (${itemSelecionado.turma?.sigla.orEmpty()}) • " +
-                                    "Docente: ${itemSelecionado.docente?.nome.orEmpty()} • Ausência em $dataAusenciaTexto",
+                                text = stringResource(
+                                    R.string.validacao_editor_subtitulo_formato,
+                                    itemSelecionado.disciplina?.sigla.orEmpty(),
+                                    itemSelecionado.turma?.sigla.orEmpty(),
+                                    itemSelecionado.docente?.nome.orEmpty(),
+                                    dataAusenciaTexto
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = stringResource(R.string.card_motivo_prefixo, itemSelecionado.ausencia.motivo),
+                                text = stringResource(R.string.card_motivo_prefixo, motivoExibido),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             SeloValidacaoCoordenacao(validado = itemSelecionado.plano?.validadoCoordenacao == true)
@@ -521,7 +550,9 @@ fun ConteudoValidacaoReposicao(
                             OutlinedTextField(
                                 value = dataPrevistaTexto,
                                 onValueChange = aoAlterarDataPrevista,
+                                enabled = camposEditaveis,
                                 singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.fillMaxWidth(),
                                 label = { Text(stringResource(R.string.plano_campo_data_prevista_label)) },
                                 placeholder = {
@@ -532,6 +563,17 @@ fun ConteudoValidacaoReposicao(
                                         )
                                     )
                                 },
+                                trailingIcon = {
+                                    IconButton(
+                                        onClick = { exibirSeletorData = true },
+                                        enabled = camposEditaveis
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.DateRange,
+                                            contentDescription = stringResource(R.string.acao_selecionar_data)
+                                        )
+                                    }
+                                },
                                 isError = erroDataPrevista,
                                 supportingText = {
                                     if (erroDataPrevista && mensagemErro != null) {
@@ -540,28 +582,46 @@ fun ConteudoValidacaoReposicao(
                                 }
                             )
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                AssistChip(
-                                    onClick = {
-                                        aoAlterarDataPrevista(
-                                            TextoUtils.formatarData(itemSelecionado.ausencia.dataAusencia.plusDays(7))
-                                        )
-                                    },
-                                    label = { Text(stringResource(R.string.plano_atalho_data_mais_7_dias)) }
-                                )
-                                AssistChip(
-                                    onClick = {
-                                        aoAlterarDataPrevista(
-                                            TextoUtils.formatarData(itemSelecionado.ausencia.dataAusencia.plusDays(14))
-                                        )
-                                    },
-                                    label = { Text(stringResource(R.string.plano_atalho_data_mais_14_dias)) }
-                                )
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                item {
+                                    AssistChip(
+                                        enabled = camposEditaveis,
+                                        onClick = {
+                                            aoAlterarDataPrevista(
+                                                TextoUtils.formatarData(itemSelecionado.ausencia.dataAusencia.plusDays(3))
+                                            )
+                                        },
+                                        label = { Text(stringResource(R.string.plano_atalho_data_mais_3_dias)) }
+                                    )
+                                }
+                                item {
+                                    AssistChip(
+                                        enabled = camposEditaveis,
+                                        onClick = {
+                                            aoAlterarDataPrevista(
+                                                TextoUtils.formatarData(itemSelecionado.ausencia.dataAusencia.plusDays(7))
+                                            )
+                                        },
+                                        label = { Text(stringResource(R.string.plano_atalho_data_mais_7_dias)) }
+                                    )
+                                }
+                                item {
+                                    AssistChip(
+                                        enabled = camposEditaveis,
+                                        onClick = {
+                                            aoAlterarDataPrevista(
+                                                TextoUtils.formatarData(itemSelecionado.ausencia.dataAusencia.plusDays(14))
+                                            )
+                                        },
+                                        label = { Text(stringResource(R.string.plano_atalho_data_mais_14_dias)) }
+                                    )
+                                }
                             }
 
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(salasRapidas) { salaSugerida ->
                                     AssistChip(
+                                        enabled = camposEditaveis,
                                         onClick = { aoAlterarSala(salaSugerida) },
                                         label = { Text(salaSugerida) }
                                     )
@@ -572,6 +632,7 @@ fun ConteudoValidacaoReposicao(
                             OutlinedTextField(
                                 value = salaTexto,
                                 onValueChange = aoAlterarSala,
+                                enabled = camposEditaveis,
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 label = { Text(stringResource(R.string.plano_campo_sala_label)) },
@@ -588,6 +649,7 @@ fun ConteudoValidacaoReposicao(
                             OutlinedTextField(
                                 value = observacoesTexto,
                                 onValueChange = aoAlterarObservacoes,
+                                enabled = camposEditaveis,
                                 minLines = 2,
                                 maxLines = 4,
                                 modifier = Modifier.fillMaxWidth(),
@@ -601,25 +663,25 @@ fun ConteudoValidacaoReposicao(
                                 }
                             )
 
-                            Row(
+                            Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                OutlinedButton(
-                                    onClick = aoSalvarParecerSemValidar,
-                                    enabled = !salvando,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(stringResource(R.string.validacao_botao_salvar_parecer))
-                                }
                                 Button(
                                     onClick = aoAprovarEValidar,
-                                    enabled = !salvando,
-                                    modifier = Modifier.weight(1.2f)
+                                    enabled = camposEditaveis,
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null)
                                     Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                                     Text(stringResource(R.string.validacao_botao_aprovar))
+                                }
+                                OutlinedButton(
+                                    onClick = aoSalvarParecerSemValidar,
+                                    enabled = camposEditaveis && !ehConcluida,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(stringResource(R.string.validacao_botao_salvar_parecer))
                                 }
                             }
                         }
@@ -678,15 +740,54 @@ fun ConteudoValidacaoReposicao(
             when (abaSelecionada) {
                 0, 1 -> {
                     val listaExibida = if (abaSelecionada == 0) propostasPendentes else todasAusenciasEscopo
-                    items(
-                        items = listaExibida,
-                        key = { "coord_ausencia_${it.ausencia.codigo}" }
-                    ) { item ->
-                        CartaoResumoValidacaoItem(
-                            item = item,
-                            selecionado = itemSelecionado?.ausencia?.codigo == item.ausencia.codigo,
-                            aoSelecionar = { aoSelecionarAusenciaParaRevisao(item) }
-                        )
+                    if (listaExibida.isEmpty()) {
+                        item(key = "lista_vazia_aba_$abaSelecionada") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(
+                                            if (abaSelecionada == 0) {
+                                                R.string.validacao_aba_propostas_vazia_titulo
+                                            } else {
+                                                R.string.quadro_lista_vazia_titulo
+                                            }
+                                        ),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            if (abaSelecionada == 0) {
+                                                R.string.validacao_aba_propostas_vazia_subtitulo
+                                            } else {
+                                                R.string.validacao_aba_todos_vazia
+                                            }
+                                        ),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        items(
+                            items = listaExibida,
+                            key = { "coord_ausencia_${it.ausencia.codigo}" }
+                        ) { item ->
+                            CartaoResumoValidacaoItem(
+                                item = item,
+                                selecionado = itemSelecionado?.ausencia?.codigo == item.ausencia.codigo,
+                                aoSelecionar = { aoSelecionarAusenciaParaRevisao(item) }
+                            )
+                        }
                     }
                 }
 
@@ -704,6 +805,16 @@ fun ConteudoValidacaoReposicao(
                 }
             }
         }
+    }
+
+    if (exibirSeletorData && itemSelecionado != null) {
+        val dataAtual = TextoUtils.parseData(dataPrevistaTexto)
+            ?: itemSelecionado.ausencia.dataAusencia.plusDays(7)
+        DialogoSeletorData(
+            dataInicial = dataAtual,
+            aoSelecionarData = { data -> aoAlterarDataPrevista(TextoUtils.formatarData(data)) },
+            aoDispensar = { exibirSeletorData = false }
+        )
     }
 }
 
@@ -751,19 +862,29 @@ private fun CartaoResumoValidacaoItem(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "#$codigoFormatado • ${item.disciplina?.sigla.orEmpty()} (${item.turma?.sigla.orEmpty()})",
+                    text = stringResource(
+                        R.string.validacao_card_titulo_formato,
+                        codigoFormatado,
+                        item.disciplina?.sigla.orEmpty(),
+                        item.turma?.sigla.orEmpty()
+                    ),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
                 )
                 BadgeStatusReposicao(status = item.status)
             }
 
             Text(
-                text = "Docente: ${item.docente?.nome.orEmpty()} • Ausência: $dataAusenciaTexto",
+                text = stringResource(
+                    R.string.validacao_card_docente_data_formato,
+                    item.docente?.nome.orEmpty(),
+                    dataAusenciaTexto
+                ),
                 style = MaterialTheme.typography.bodyMedium
             )
 

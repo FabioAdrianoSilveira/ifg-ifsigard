@@ -9,14 +9,19 @@ import br.edu.ifsp.ifsigard.model.StatusReposicao
 import br.edu.ifsp.ifsigard.model.Turma
 import br.edu.ifsp.ifsigard.model.Turno
 import br.edu.ifsp.ifsigard.model.Usuario
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 
 /**
  * Seed Inicial (Aula A13): pré-popula dados acadêmicos fictícios do IFSP Salto
  * somente quando o banco está vazio (contarUsuarios() == 0). Executado em Dispatchers.IO.
+ * Protegido por [Mutex] para evitar inserção duplicada em recriações rápidas da Activity.
  * Datas relativas a "hoje" para que os 4 status de reposição façam sentido em qualquer dia.
  */
 object SeedInicial {
+
+    private val mutexSeed = Mutex()
 
     const val PRONTUARIO_DOCENTE_1 = 301001L
     const val PRONTUARIO_DOCENTE_2 = 301002L
@@ -26,8 +31,8 @@ object SeedInicial {
     const val PRONTUARIO_ALUNO_2 = 2401002L
     const val PRONTUARIO_INATIVO = 309999L
 
-    suspend fun popularSeNecessario(db: AppDatabase, hoje: LocalDate = LocalDate.now()) {
-        if (db.usuarioDao().contarUsuarios() > 0) return
+    suspend fun popularSeNecessario(db: AppDatabase, hoje: LocalDate = LocalDate.now()) = mutexSeed.withLock {
+        if (db.usuarioDao().contarUsuarios() > 0) return@withLock
 
         val cursoDao = db.cursoDao()
         val turmaDao = db.turmaDao()

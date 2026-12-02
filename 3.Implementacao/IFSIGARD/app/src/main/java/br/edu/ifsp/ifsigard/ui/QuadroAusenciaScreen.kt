@@ -1,5 +1,6 @@
 package br.edu.ifsp.ifsigard.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -18,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,6 +70,7 @@ import br.edu.ifsp.ifsigard.model.Usuario
 import br.edu.ifsp.ifsigard.service.TextoUtils
 import br.edu.ifsp.ifsigard.ui.components.CartaoAusenciaItem
 import br.edu.ifsp.ifsigard.ui.components.DialogoConfirmarCancelamentoAusencia
+import br.edu.ifsp.ifsigard.ui.components.DialogoSeletorData
 import br.edu.ifsp.ifsigard.ui.components.rotuloPerfil
 import br.edu.ifsp.ifsigard.ui.components.traduzirErro
 import br.edu.ifsp.ifsigard.ui.components.traduzirSucesso
@@ -130,6 +135,7 @@ fun QuadroAusenciaScreen(
         aoAtualizarTermoBusca = ausenciaViewModel::atualizarTermoBusca,
         aoSelecionarTurma = ausenciaViewModel::selecionarTurmaFiltro,
         aoSelecionarDisciplina = ausenciaViewModel::selecionarDisciplinaFiltro,
+        aoSelecionarData = ausenciaViewModel::selecionarDataFiltro,
         aoSelecionarStatus = ausenciaViewModel::selecionarStatusFiltro,
         aoAlternarMinhasAusencias = { ausenciaViewModel.alternarSomenteMinhasAusencias(usuarioLogado.prontuario) },
         aoLimparFiltros = ausenciaViewModel::limparFiltros,
@@ -176,6 +182,7 @@ fun ConteudoQuadroAusencia(
     aoAtualizarTermoBusca: (String) -> Unit,
     aoSelecionarTurma: (Long?) -> Unit,
     aoSelecionarDisciplina: (Long?) -> Unit,
+    aoSelecionarData: (LocalDate?) -> Unit,
     aoSelecionarStatus: (StatusReposicao?) -> Unit,
     aoAlternarMinhasAusencias: () -> Unit,
     aoLimparFiltros: () -> Unit,
@@ -191,6 +198,8 @@ fun ConteudoQuadroAusencia(
     val primeiroNome = TextoUtils.primeiroNome(usuarioLogado.nome)
     val perfilTexto = rotuloPerfil(usuarioLogado.perfil)
     val rotulosFiltroStatus = stringArrayResource(R.array.filtros_status_reposicao)
+    val hoje = remember { LocalDate.now() }
+    var exibirSeletorData by rememberSaveable { mutableStateOf(false) }
     val opcoesStatus: List<StatusReposicao?> = listOf(
         null,
         StatusReposicao.PENDENTE,
@@ -343,7 +352,7 @@ fun ConteudoQuadroAusencia(
                     }
                 }
 
-                // Linha 2 de Chips: Filtro Rápido do Docente ("Minhas Ausências") + Turmas + Disciplinas
+                // Linha 2 de Chips: Filtro Rápido do Docente ("Minhas Ausências") + Data + Turmas + Disciplinas
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -355,6 +364,56 @@ fun ConteudoQuadroAusencia(
                                 label = { Text(stringResource(R.string.quadro_filtro_minhas_ausencias)) }
                             )
                         }
+                    }
+
+                    item(key = "data_hoje") {
+                        FilterChip(
+                            selected = filtro.data == hoje,
+                            onClick = {
+                                aoSelecionarData(if (filtro.data == hoje) null else hoje)
+                            },
+                            label = { Text(stringResource(R.string.quadro_filtro_data_hoje)) }
+                        )
+                    }
+
+                    item(key = "data_personalizada") {
+                        val dataFiltrada = filtro.data
+                        FilterChip(
+                            selected = dataFiltrada != null,
+                            onClick = { exibirSeletorData = true },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.DateRange,
+                                    contentDescription = stringResource(R.string.acao_selecionar_data),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            trailingIcon = if (dataFiltrada != null) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Default.Clear,
+                                        contentDescription = stringResource(R.string.acao_limpar_data),
+                                        modifier = Modifier
+                                            .size(18.dp)
+                                            .clickable { aoSelecionarData(null) }
+                                    )
+                                }
+                            } else {
+                                null
+                            },
+                            label = {
+                                Text(
+                                    if (dataFiltrada != null) {
+                                        stringResource(
+                                            R.string.quadro_filtro_data_prefixo,
+                                            TextoUtils.formatarData(dataFiltrada)
+                                        )
+                                    } else {
+                                        stringResource(R.string.quadro_filtro_data_escolher)
+                                    }
+                                )
+                            }
+                        )
                     }
 
                     item(key = "todas_turmas") {
@@ -501,6 +560,14 @@ fun ConteudoQuadroAusencia(
             }
         }
     }
+
+    if (exibirSeletorData) {
+        DialogoSeletorData(
+            dataInicial = filtro.data ?: hoje,
+            aoSelecionarData = aoSelecionarData,
+            aoDispensar = { exibirSeletorData = false }
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -550,6 +617,7 @@ private fun PreviewConteudoQuadroAusencia() {
             aoAtualizarTermoBusca = {},
             aoSelecionarTurma = {},
             aoSelecionarDisciplina = {},
+            aoSelecionarData = {},
             aoSelecionarStatus = {},
             aoAlternarMinhasAusencias = {},
             aoLimparFiltros = {},

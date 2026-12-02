@@ -52,10 +52,29 @@ class AuthViewModel(
             initialValue = emptyList()
         )
 
+    private var aberturasInicializadas = false
+
     init {
         viewModelScope.launch {
-            runCatching { authService.carregarAberturas() }
             atualizarUltimosAcessos()
+        }
+    }
+
+    /**
+     * Inicializa o contador de aberturas de forma única por ciclo do ViewModel,
+     * evitando condição de corrida entre leitura inicial e incremento (Aula A11, Slide 18).
+     */
+    fun inicializarAbertura(ehNovaAbertura: Boolean) {
+        if (aberturasInicializadas) return
+        aberturasInicializadas = true
+        viewModelScope.launch {
+            runCatching {
+                if (ehNovaAbertura) {
+                    authService.registrarAbertura()
+                } else {
+                    authService.carregarAberturas()
+                }
+            }
         }
     }
 

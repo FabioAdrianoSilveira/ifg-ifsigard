@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IFsigarD</string>
+    <string name="subtitulo_app">Gestão de Ausências e Reposições Docentes</string>
+
+    <!-- Login e Perfis -->
+    <string name="titulo_login">Acesso ao IFsigarD</string>
+    <string name="instrucao_login">Selecione ou informe seu prontuário institucional para entrar</string>
+    <string name="rotulo_prontuario">Prontuário (ex.: 3001001)</string>
+    <string name="botao_entrar">Entrar</string>
+    <string name="acesso_rapido">Acesso rápido de demonstração:</string>
+    <string name="sair">Sair</string>
+    <string name="perfil_logado">Perfil: %1$s (%2$s)</string>
+
+    <!-- Quadro de Ausências -->
+    <string name="titulo_quadro">Quadro de Ausências</string>
+    <string name="nova_ausencia">+ Registrar Ausência</string>
+    <string name="sem_ausencias">Nenhuma ausência encontrada com os filtros atuais.</string>
+    <string name="filtro_status">Status da reposição</string>
+    <string name="filtro_turma">Turma</string>
+    <string name="filtro_disciplina">Disciplina</string>
+    <string name="filtro_data">Data (AAAA-MM-DD ou parte)</string>
+    <string name="limpar_filtros">Limpar filtros</string>
+
+    <!-- Registro de Ausência e Plano Obrigatório -->
+    <string name="titulo_registro">Registrar Ausência e Plano</string>
+    <string name="aviso_plano_obrigatorio">Ao salvar a ausência, um plano de reposição será criado automaticamente.</string>
+    <string name="rotulo_disciplina">Disciplina e Turma</string>
+    <string name="rotulo_data_ausencia">Data da ausência (AAAA-MM-DD)</string>
+    <string name="rotulo_motivo">Motivo da ausência</string>
+    <string name="rotulo_data_prevista">Data prevista da reposição (opcional, AAAA-MM-DD)</string>
+    <string name="rotulo_sala">Sala / Local da reposição (opcional)</string>
+    <string name="rotulo_observacoes">Observações do plano de reposição</string>
+    <string name="botao_salvar_ausencia">Salvar Ausência e Plano</string>
+    <string name="botao_cancelar">Cancelar</string>
+
+    <!-- Plano de Reposição e Coordenação -->
+    <string name="titulo_plano">Plano de Reposição</string>
+    <string name="botao_editar_plano">Editar / Ditar Plano</string>
+    <string name="botao_salvar_plano">Salvar Plano</string>
+    <string name="botao_aprovar_plano">Aprovar (Agendada)</string>
+    <string name="botao_concluir_plano">Marcar Concluída</string>
+    <string name="botao_cancelar_ausencia">Cancelar Ausência</string>
+
+    <plurals name="contador_ausencias">
+        <item quantity="one">%d registro exibido</item>
+        <item quantity="other">%d registros exibidos</item>
+    </plurals>
+</resources>
